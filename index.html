@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kirby's Dream Land • KUBO 3D</title>
+  <style>
+    :root {
+      --bg: #121212;
+      --surface: #1c1c1e;
+      --surface-2: #252529;
+      --text: #f5f5f7;
+      --muted: #a1a1aa;
+      --accent: #ff5fa2;
+      --accent-2: #ff8ec0;
+      --border: rgba(255, 255, 255, 0.1);
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .page {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at top, rgba(255, 95, 162, 0.14), transparent 55%),
+        var(--bg);
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .cover-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #0b0b0c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cover-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      border-radius: 12px;
+    }
+
+    .content {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .badge {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: var(--accent-2);
+      font-weight: 600;
+    }
+
+    h1 {
+      font-size: 22px;
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    .desc {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .btn-play {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 15px 18px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #121212;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .btn-play:active {
+      transform: scale(0.98);
+      filter: brightness(0.95);
+    }
+
+    .status {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      min-height: 18px;
+    }
+
+    .status.error {
+      color: #fca5a5;
+    }
+
+    .fallback-box {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .fallback-box.visible {
+      display: flex;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      background: #141416;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    /* Overlay do emulador */
+    .emulator-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+    }
+
+    .emulator-overlay.active {
+      display: flex;
+    }
+
+    .emu-topbar {
+      height: 52px;
+      padding: 0 14px;
+      background: #121212;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .emu-title {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-close {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #game-container {
+      flex: 1;
+      width: 100%;
+      height: calc(100dvh - 52px);
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="card" aria-label="Cartão do jogo">
+      <div class="cover-wrap">
+        <img src="./gb_kirbysdreamland.jpg" alt="Capa de Kirby's Dream Land para Game Boy" />
+      </div>
+
+      <div class="content">
+        <div class="meta">
+          <span class="badge">Game Boy • GB</span>
+          <span>KUBO 3D</span>
+        </div>
+
+        <h1>Kirby's Dream Land</h1>
+        <p class="desc">
+          Plataformas clássico da HAL Laboratory / Nintendo. Toque em jogar agora para abrir o emulador no navegador.
+        </p>
+
+        <button id="btnPlay" class="btn-play" type="button">JOGAR AGORA</button>
+        <div id="status" class="status"></div>
+
+        <div id="fallbackBox" class="fallback-box">
+          <span>Não foi possível carregar a ROM automaticamente (verifique o nome do ficheiro no repositório ou bloqueio de rede/CORS).</span>
+          <label class="btn-secondary" for="romInput">Selecionar ROM (.gb / .zip)</label>
+          <input id="romInput" type="file" accept=".gb,.gbc,.zip,.7z" hidden />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="emulatorOverlay" class="emulator-overlay" aria-hidden="true">
+    <header class="emu-topbar">
+      <span class="emu-title">Kirby's Dream Land (Game Boy)</span>
+      <button id="btnClose" class="btn-close" type="button">Fechar</button>
+    </header>
+    <div id="game-container"></div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      gameName: "Kirby's Dream Land",
+      core: "mgba", // também pode usar "gambatte"
+      romUrl: "./Kirby's Dream Land (USA, Europe).gb",
+      dataPath: "https://cdn.emulatorjs.org/stable/data/",
+      biosUrl: ""
+    };
+
+    const btnPlay = document.getElementById("btnPlay");
+    const btnClose = document.getElementById("btnClose");
+    const statusEl = document.getElementById("status");
+    const fallbackBox = document.getElementById("fallbackBox");
+    const romInput = document.getElementById("romInput");
+    const overlay = document.getElementById("emulatorOverlay");
+    const container = document.getElementById("game-container");
+
+    function setStatus(msg, isError = false) {
+      statusEl.textContent = msg;
+      statusEl.classList.toggle("error", isError);
+    }
+
+    function launchEmulator(romSource) {
+      overlay.classList.add("active");
+      overlay.setAttribute("aria-hidden", "false");
+      container.innerHTML = "";
+
+      const scriptTag = document.createElement("script");
+      window.EJS_player = "#game-container";
+      window.EJS_core = CONFIG.core;
+      window.EJS_gameName = CONFIG.gameName;
+      window.EJS_pathtodata = CONFIG.dataPath;
+      window.EJS_startOnLoaded = true;
+      window.EJS_DEBUG_XX = false;
+      window.EJS_color = "#ff5fa2";
+
+      if (typeof romSource === "string") {
+        window.EJS_gameUrl = romSource;
+      } else {
+        window.EJS_gameUrl = URL.createObjectURL(romSource);
+      }
+
+      scriptTag.src = CONFIG.dataPath + "loader.js";
+      scriptTag.async = true;
+      container.appendChild(scriptTag);
+    }
+
+    async function tryAutoPlay() {
+      setStatus("A verificar ficheiro da ROM...");
+      fallbackBox.classList.remove("visible");
+
+      try {
+        const res = await fetch(CONFIG.romUrl, { cache: "no-store" });
+        if (!res.ok) {
+          throw new Error("HTTP " + res.status);
+        }
+        const blob = await res.blob();
+        if (!blob || blob.size < 1024) {
+          throw new Error("Ficheiro inválido ou vazio");
+        }
+        setStatus("A iniciar emulador...");
+        launchEmulator(blob);
+      } catch (err) {
+        setStatus("Erro de rede ao carregar a ROM automaticamente.", true);
+        fallbackBox.classList.add("visible");
+      }
+    }
+
+    btnPlay.addEventListener("click", tryAutoPlay);
+
+    romInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      fallbackBox.classList.remove("visible");
+      setStatus("A iniciar " + file.name + "...");
+      launchEmulator(file);
+    });
+
+    btnClose.addEventListener("click", () => {
+      overlay.classList.remove("active");
+      overlay.setAttribute("aria-hidden", "true");
+      container.innerHTML = "";
+      setStatus("");
+    });
+  </script>
+</body>
+</html>
