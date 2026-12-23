@@ -1,349 +1,393 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-br">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kirby's Dream Land • KUBO 3D</title>
-  <style>
-    :root {
-      --bg: #121212;
-      --surface: #1c1c1e;
-      --surface-2: #252529;
-      --text: #f5f5f7;
-      --muted: #a1a1aa;
-      --accent: #ff5fa2;
-      --accent-2: #ff8ec0;
-      --border: rgba(255, 255, 255, 0.1);
-      --danger: #ef4444;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kirby's Dream Land - Kubo Touch</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        body, html { 
+            margin: 0; 
+            padding: 0; 
+            width: 100%; 
+            min-height: 100%; 
+            background-color: #121212; 
+            color: #fff; 
+            font-family: Arial, sans-serif; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            overflow-x: hidden; 
+        }
+        
+        header { 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            text-align: center; 
+            padding: 15px; 
+            background: #1e1e1e; 
+            z-index: 5; 
+        }
+        
+        .badge { 
+            background: #333333; 
+            color: #fff; 
+            padding: 4px 12px; 
+            border-radius: 20px; 
+            font-weight: bold; 
+            font-size: 14px; 
+            border: 1px solid #555; 
+        }
+        
+        #game-card { 
+            width: 100%;
+            max-width: 440px; 
+            margin: 80px 20px 20px 20px; 
+            background: #1e1e1e; 
+            border-radius: 12px; 
+            overflow: hidden; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7); 
+            perspective: 1000px;
+        }
+        
+        /* Container 3D Interativo */
+        .cartridge-wrapper {
+            width: 100%;
+            padding: 25px 10px 15px 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transform-style: preserve-3d;
+            transition: transform 0.1s ease-out;
+            cursor: pointer;
+        }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+        /* Cartucho Game Boy Clássico Cinza (Kirby's Dream Land) */
+        .gb-cart-body {
+            width: 240px;
+            height: 274px;
+            position: relative;
+            background: linear-gradient(180deg, #9fa3a7 0%, #7d8186 100%);
+            border-radius: 8px 6px 6px 6px;
+            clip-path: polygon(0 0, calc(100% - 22px) 0, calc(100% - 22px) 16px, 100% 16px, 100% 100%, 0 100%);
+            box-shadow: 
+                inset 0 2px 3px rgba(255,255,255,0.45),
+                inset 0 -4px 7px rgba(35,37,40,0.55),
+                inset 3px 0 4px rgba(255,255,255,0.22),
+                inset -3px 0 4px rgba(35,37,40,0.45);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px 0 10px 0;
+            transform: translateZ(20px);
+            filter: drop-shadow(0 15px 22px rgba(0,0,0,0.75));
+        }
 
-    html, body {
-      min-height: 100%;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
+        /* Faixa superior com logotipo em relevo */
+        .gb-top-band {
+            width: 100%;
+            height: 40px;
+            padding: 0 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
 
-    .page {
-      min-height: 100dvh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background:
-        radial-gradient(circle at top, rgba(255, 95, 162, 0.14), transparent 55%),
-        var(--bg);
-    }
+        .gb-logo-oval {
+            width: 100%;
+            height: 36px;
+            background: linear-gradient(180deg, #868a8f 0%, #989ca0 100%);
+            border-radius: 18px;
+            box-shadow: 
+                inset 0 2px 4px rgba(40,42,45,0.45),
+                0 1px 1px rgba(255,255,255,0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
 
-    .card {
-      width: 100%;
-      max-width: 420px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-    }
+        .gb-logo-text {
+            font-size: 11px;
+            font-weight: 900;
+            font-style: italic;
+            letter-spacing: 0.4px;
+            color: #62666b;
+            text-shadow: 0 1px 0 rgba(255,255,255,0.45), 0 -1px 0 rgba(30,32,35,0.45);
+            white-space: nowrap;
+        }
 
-    .cover-wrap {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      background: #0b0b0c;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      border-bottom: 1px solid var(--border);
-    }
+        .gb-logo-text small {
+            font-style: normal;
+            font-size: 7px;
+            font-weight: 800;
+            margin-left: 2px;
+        }
 
-    .cover-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-      border-radius: 12px;
-    }
+        /* Cavidade central do adesivo (Label) */
+        .gb-label-recess {
+            width: 184px;
+            height: 164px;
+            margin-top: 12px;
+            padding: 3px;
+            background: #6c7075;
+            border-radius: 6px;
+            box-shadow: inset 0 2px 4px rgba(30,32,35,0.55), 0 1px 1px rgba(255,255,255,0.35);
+            display: flex;
+        }
 
-    .content {
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
+        .gb-label-sticker {
+            width: 100%;
+            height: 100%;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            background: #1a1a1d;
+            border: 1px solid #2b2d30;
+        }
 
-    .meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
+        /* Abas laterais do adesivo */
+        .gb-sticker-strip {
+            width: 18px;
+            height: 100%;
+            background: linear-gradient(180deg, #b8bcc0 0%, #9ca0a5 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
 
-    .badge {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 999px;
-      color: var(--accent-2);
-      font-weight: 600;
-    }
+        .gb-sticker-strip.left {
+            border-right: 1px solid rgba(30,32,35,0.35);
+        }
 
-    h1 {
-      font-size: 22px;
-      line-height: 1.2;
-      font-weight: 800;
-    }
+        .gb-sticker-strip.right {
+            border-left: 1px solid rgba(30,32,35,0.35);
+        }
 
-    .desc {
-      font-size: 14px;
-      line-height: 1.5;
-      color: var(--muted);
-    }
+        .gb-sticker-strip span {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            font-size: 6px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            color: #1f2124;
+            white-space: nowrap;
+        }
 
-    .btn-play {
-      width: 100%;
-      border: none;
-      border-radius: 14px;
-      padding: 15px 18px;
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: #121212;
-      background: linear-gradient(135deg, var(--accent-2), var(--accent));
-      cursor: pointer;
-      transition: transform 0.14s ease, filter 0.14s ease;
-    }
+        /* Capa do jogo encaixada no adesivo */
+        .gb-sticker-art {
+            flex: 1;
+            height: 100%;
+            position: relative;
+            background-color: #1a1a1d;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
 
-    .btn-play:active {
-      transform: scale(0.98);
-      filter: brightness(0.95);
-    }
+        .gb-sticker-art img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            image-rendering: -webkit-optimize-contrast;
+            filter: contrast(1.04) saturate(1.06);
+            backface-visibility: hidden;
+            will-change: transform;
+            display: block;
+        }
 
-    .status {
-      font-size: 13px;
-      color: var(--muted);
-      text-align: center;
-      min-height: 18px;
-    }
+        /* Reflexo sutil no adesivo ao passar o mouse / tocar */
+        .gb-label-sticker::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -120%;
+            width: 65%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent);
+            transform: skewX(-25deg);
+            transition: left 0.6s ease;
+            z-index: 3;
+            pointer-events: none;
+        }
 
-    .status.error {
-      color: #fca5a5;
-    }
+        .gb-cart-body:hover .gb-label-sticker::after {
+            left: 160%;
+        }
 
-    .fallback-box {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-      padding: 12px;
-      border-radius: 14px;
-      background: var(--surface-2);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      font-size: 13px;
-      color: var(--text);
-    }
+        /* Triângulo inferior do cartucho */
+        .gb-bottom-triangle {
+            margin-top: 8px;
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 15px solid #6e7277;
+            filter: drop-shadow(0 1px 0 rgba(255,255,255,0.35));
+        }
 
-    .fallback-box.visible {
-      display: flex;
-    }
+        .content { padding: 20px; }
+        h1 { margin: 0 0 10px 0; font-size: 22px; color: #e5e5e5; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+        .meta-info { display: flex; gap: 10px; margin-bottom: 15px; font-size: 13px; color: #aaa; }
+        .description { font-size: 14px; line-height: 1.5; color: #ddd; margin-bottom: 15px; }
+        .details { font-size: 13px; color: #bbb; margin-bottom: 20px; }
+        .details ul { padding-left: 20px; margin: 0; }
+        
+        .btn-play { 
+            display: block; 
+            width: 100%; 
+            padding: 16px; 
+            background: #2b2b2b; 
+            color: #fff; 
+            border: 1px solid #555; 
+            border-radius: 8px; 
+            font-weight: bold; 
+            font-size: 18px; 
+            cursor: pointer; 
+            text-align: center; 
+            outline: none;
+            position: relative;
+            z-index: 10;
+            transition: background 0.2s, transform 0.1s;
+        }
+        .btn-play:hover { background: #3b3b3b; transform: translateY(-2px); }
+        .btn-play:active { background: #1f1f1f; transform: translateY(0); }
 
-    .btn-secondary {
-      width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 14px;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-      background: #141416;
-      cursor: pointer;
-      text-align: center;
-    }
+        #game-container { 
+            display: none; 
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%; 
+            height: 100%; 
+            z-index: 99999;
+            background: #000;
+        }
+        #game { width: 100%; height: 100%; }
 
-    /* Overlay do emulador */
-    .emulator-overlay {
-      position: fixed;
-      inset: 0;
-      background: #000;
-      z-index: 9999;
-      display: none;
-      flex-direction: column;
-    }
-
-    .emulator-overlay.active {
-      display: flex;
-    }
-
-    .emu-topbar {
-      height: 52px;
-      padding: 0 14px;
-      background: #121212;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-shrink: 0;
-    }
-
-    .emu-title {
-      font-size: 14px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .btn-close {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 7px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    #game-container {
-      flex: 1;
-      width: 100%;
-      height: calc(100dvh - 52px);
-    }
-  </style>
+        /* Responsividade para telas de celulares menores */
+        @media (max-width: 400px) {
+            .gb-cart-body {
+                transform: scale(0.9) translateZ(20px);
+            }
+        }
+    </style>
 </head>
 <body>
-  <main class="page">
-    <section class="card" aria-label="Cartão do jogo">
-      <div class="cover-wrap">
-        <img src="./gb_kirbysdreamland.jpg" alt="Capa de Kirby's Dream Land para Game Boy" />
-      </div>
 
-      <div class="content">
-        <div class="meta">
-          <span class="badge">Game Boy • GB</span>
-          <span>KUBO 3D</span>
-        </div>
-
-        <h1>Kirby's Dream Land</h1>
-        <p class="desc">
-          Plataformas clássico da HAL Laboratory / Nintendo. Toque em jogar agora para abrir o emulador no navegador.
-        </p>
-
-        <button id="btnPlay" class="btn-play" type="button">JOGAR AGORA</button>
-        <div id="status" class="status"></div>
-
-        <div id="fallbackBox" class="fallback-box">
-          <span>Não foi possível carregar a ROM automaticamente (verifique o nome do ficheiro no repositório ou bloqueio de rede/CORS).</span>
-          <label class="btn-secondary" for="romInput">Selecionar ROM (.gb / .zip)</label>
-          <input id="romInput" type="file" accept=".gb,.gbc,.zip,.7z" hidden />
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <div id="emulatorOverlay" class="emulator-overlay" aria-hidden="true">
-    <header class="emu-topbar">
-      <span class="emu-title">Kirby's Dream Land (Game Boy)</span>
-      <button id="btnClose" class="btn-close" type="button">Fechar</button>
+    <header id="header-bar">
+        <span class="badge">KUBO TOUCH</span>
     </header>
-    <div id="game-container"></div>
-  </div>
 
-  <script>
-    const CONFIG = {
-      gameName: "Kirby's Dream Land",
-      core: "mgba", // também pode usar "gambatte"
-      romUrl: "./Kirby's Dream Land (USA, Europe).gb",
-      dataPath: "https://cdn.emulatorjs.org/stable/data/",
-      biosUrl: ""
-    };
+    <div id="game-card">
+        <!-- Cartucho Game Boy 3D Cinza Clássico -->
+        <div class="cartridge-wrapper" id="cartridge3d">
+            <div class="gb-cart-body">
+                <!-- Topo com logotipo em relevo -->
+                <div class="gb-top-band">
+                    <div class="gb-logo-oval">
+                        <span class="gb-logo-text">Nintendo GAME BOY<small>TM</small></span>
+                    </div>
+                </div>
 
-    const btnPlay = document.getElementById("btnPlay");
-    const btnClose = document.getElementById("btnClose");
-    const statusEl = document.getElementById("status");
-    const fallbackBox = document.getElementById("fallbackBox");
-    const romInput = document.getElementById("romInput");
-    const overlay = document.getElementById("emulatorOverlay");
-    const container = document.getElementById("game-container");
+                <!-- Cavidade e Adesivo do Cartucho -->
+                <div class="gb-label-recess">
+                    <div class="gb-label-sticker">
+                        <div class="gb-sticker-strip left">
+                            <span>DMG-KY-USA</span>
+                        </div>
+                        <div class="gb-sticker-art">
+                            <img src="gb_kirbysdreamland.jpg" alt="Capa Kirby's Dream Land">
+                        </div>
+                        <div class="gb-sticker-strip right">
+                            <span>THIS SIDE OUT</span>
+                        </div>
+                    </div>
+                </div>
 
-    function setStatus(msg, isError = false) {
-      statusEl.textContent = msg;
-      statusEl.classList.toggle("error", isError);
-    }
+                <!-- Triângulo inferior do cartucho -->
+                <div class="gb-bottom-triangle"></div>
+            </div>
+        </div>
+        
+        <div class="content">
+            <h1>Kirby's Dream Land</h1>
+            
+            <div class="meta-info">
+                <span>🎮 1 Jogador</span>
+                <span>📅 1992</span>
+                <span>🕹️ Nintendo (GB)</span>
+            </div>
 
-    function launchEmulator(romSource) {
-      overlay.classList.add("active");
-      overlay.setAttribute("aria-hidden", "false");
-      container.innerHTML = "";
+            <p class="description">
+                O Rei Dedede roubou toda a comida e as Sparkling Stars de Dream Land! Controle Kirby nesta aventura clássica de plataforma: inale inimigos, flutue pelos céus e recupere o banquete do reino.
+            </p>
 
-      const scriptTag = document.createElement("script");
-      window.EJS_player = "#game-container";
-      window.EJS_core = CONFIG.core;
-      window.EJS_gameName = CONFIG.gameName;
-      window.EJS_pathtodata = CONFIG.dataPath;
-      window.EJS_startOnLoaded = true;
-      window.EJS_DEBUG_XX = false;
-      window.EJS_color = "#ff5fa2";
+            <div class="details">
+                <ul>
+                    <li><strong>🕹️ Gênero:</strong> Plataforma / Ação</li>
+                </ul>
+            </div>
 
-      if (typeof romSource === "string") {
-        window.EJS_gameUrl = romSource;
-      } else {
-        window.EJS_gameUrl = URL.createObjectURL(romSource);
-      }
+            <button id="play-btn" class="btn-play">JOGAR AGORA</button>
+        </div>
+    </div>
 
-      scriptTag.src = CONFIG.dataPath + "loader.js";
-      scriptTag.async = true;
-      container.appendChild(scriptTag);
-    }
+    <div id="game-container">
+        <div id="game"></div>
+    </div>
 
-    async function tryAutoPlay() {
-      setStatus("A verificar ficheiro da ROM...");
-      fallbackBox.classList.remove("visible");
+    <script type="text/javascript">
+        // Efeito 3D interativo
+        const card = document.getElementById('game-card');
+        const cartridge = document.getElementById('cartridge3d');
 
-      try {
-        const res = await fetch(CONFIG.romUrl, { cache: "no-store" });
-        if (!res.ok) {
-          throw new Error("HTTP " + res.status);
-        }
-        const blob = await res.blob();
-        if (!blob || blob.size < 1024) {
-          throw new Error("Ficheiro inválido ou vazio");
-        }
-        setStatus("A iniciar emulador...");
-        launchEmulator(blob);
-      } catch (err) {
-        setStatus("Erro de rede ao carregar a ROM automaticamente.", true);
-        fallbackBox.classList.add("visible");
-      }
-    }
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left - rect.width / 2;
+            const y = e.clientY - rect.top - rect.height / 2;
+            
+            const rotateX = (-y / 14).toFixed(2);
+            const rotateY = (x / 14).toFixed(2);
+            
+            cartridge.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.03)`;
+        });
 
-    btnPlay.addEventListener("click", tryAutoPlay);
+        card.addEventListener('mouseleave', () => {
+            cartridge.style.transform = `rotateX(0deg) rotateY(0deg) scale(1)`;
+            cartridge.style.transition = 'transform 0.5s ease';
+        });
 
-    romInput.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      fallbackBox.classList.remove("visible");
-      setStatus("A iniciar " + file.name + "...");
-      launchEmulator(file);
-    });
+        card.addEventListener('mouseenter', () => {
+            cartridge.style.transition = 'none';
+        });
 
-    btnClose.addEventListener("click", () => {
-      overlay.classList.remove("active");
-      overlay.setAttribute("aria-hidden", "true");
-      container.innerHTML = "";
-      setStatus("");
-    });
-  </script>
+        // Inicialização do Emulador
+        document.getElementById('play-btn').addEventListener('click', function() {
+            document.getElementById('header-bar').style.display = 'none';
+            document.getElementById('game-card').style.display = 'none';
+            
+            var container = document.getElementById('game-container');
+            container.style.display = 'block';
+
+            window.EJS_player = '#game';
+            window.EJS_core = 'gb';
+            window.EJS_gameName = "Kirby's Dream Land";
+            window.EJS_color = '#ff5fa2';
+            window.EJS_colorization = true;
+            window.EJS_startOnLoaded = true;
+            window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+            window.EJS_gameUrl = 'Kirby%27s%20Dream%20Land%20%28USA%2C%20Europe%29.gb';
+
+            var script = document.createElement('script');
+            script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
+            script.async = true;
+            document.body.appendChild(script);
+        });
+    </script>
 </body>
 </html>
